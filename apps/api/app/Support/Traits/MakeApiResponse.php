@@ -1,6 +1,7 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Support\Traits;
+
 use Illuminate\Http\JsonResponse;
 
 trait MakeApiResponse
@@ -10,7 +11,7 @@ trait MakeApiResponse
         return new JsonResponse($message, $statusCode);
     }
 
-    public function successJsonResponse(array|string $message, int $statusCode = 200): JsonResponse
+    public function successJsonResponse(array $message, int $statusCode = 200): JsonResponse
     {
         if (is_array($message)) {
             return new JsonResponse(array_merge(['status' => 'success'], $message), $statusCode);

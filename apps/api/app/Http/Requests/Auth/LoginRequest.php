@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Auth;
 
-use App\Http\Requests\MakeApiResponse;
+use App\Support\Traits\MakeApiResponse;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,7 +28,9 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
+            /** @example "test@example.com" */
             'email' => ['required', 'email'],
+            /** @example "password" */
             'password' => 'required',
         ];
     }

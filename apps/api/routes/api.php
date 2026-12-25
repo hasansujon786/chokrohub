@@ -1,30 +1,43 @@
 <?php
 
-// use Illuminate\Http\Request;
-// use Illuminate\Support\Facades\Route;
-//
-// Route::get('/user', function (Request $request) {
-//     return $request->user();
-// })->middleware('auth:sanctum');
-
-use App\Http\Controllers\Api\V1\AuthController;
-use App\Http\Controllers\Api\V1\ParcelController;
-// use App\Http\Controllers\Api\v1\ScanController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ResetPasswordController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function (): void {
-    Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'chokrohub-api']));
+Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'chokrohub-api']));
 
-    Route::post('/auth/login', [AuthController::class, 'login']);
-
-    Route::middleware('auth:sanctum')->group(function (): void {
-        Route::post('/auth/logout', [AuthController::class, 'logout']);
-
-        // Route::get('/parcels', [ParcelController::class, 'index']);
-        // Route::post('/parcels', [ParcelController::class, 'store'])
-        //     ->middleware('idempotent');
-
-        // Route::post('/scans', [ScanController::class, 'store'])
-        //     ->middleware('idempotent');
+Route::controller(AuthController::class)
+    ->group(function () {
+        Route::post('/login', 'login');
+        Route::post('/register', 'register');
+        Route::post('/logout', 'logout');
     });
-});
+
+Route::prefix('email')
+    ->controller(VerifyEmailController::class)
+    ->group(function () {
+        Route::post('/verification-notification', 'notify');
+        Route::get('/verify/{id}/{hash}', 'verify')->name('verification.verify');
+    });
+
+Route::prefix('password')
+    ->controller(ResetPasswordController::class)
+    ->group(function () {
+        Route::post('/reset-notification', 'notify');
+        Route::post('/reset', 'reset')->name('password.update');
+    });
+
+Route::middleware('auth:sanctum')
+    ->group(function () {
+        Route::prefix('/profile')
+            ->controller(ProfileController::class)
+            ->group(function () {
+                Route::patch('/{user}/update', 'update');
+                Route::patch('/{user}/update-password', 'updatePassword');
+            });
+
+        Route::apiResource('users', UserController::class);
+    });

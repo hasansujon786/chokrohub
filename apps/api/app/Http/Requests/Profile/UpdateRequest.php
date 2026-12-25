@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Profile;
 
 use App\Exceptions\ForbiddenException;
-use App\Http\Requests\MakeApiResponse;
+use App\Support\Traits\MakeApiResponse;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;

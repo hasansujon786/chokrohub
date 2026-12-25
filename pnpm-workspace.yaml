@@ -1,0 +1,8 @@
+packages:
+  - "apps/chokrohub-desk"
+  - "apps/api"
+  - "packages/*"
+
+onlyBuiltDependencies:
+  - esbuild
+  - lightningcss

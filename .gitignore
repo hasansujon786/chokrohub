@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build outputs
+dist/
+.output/
+.tanstack/
+.nitro/
+public/build/
+public/hot
+public/fonts-manifest.dev.json
+
+# Turbo cache
+.turbo/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+*.log

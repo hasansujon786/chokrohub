@@ -1,0 +1,22 @@
+{
+  "name": "chokrohub",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "check": "pnpm -r check",
+    "format": "pnpm -r format",
+    "turbo:build": "turbo run build",
+    "turbo:dev": "turbo run dev",
+    "turbo:check": "turbo run check",
+    "desk:dev": "pnpm --filter chokrohub-desk dev",
+    "api:dev": "composer --working-dir=apps/api run dev",
+    "api:build": "pnpm --filter @chokrohub/api build",
+    "api:test": "composer --working-dir=apps/api test"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17"
+  }
+}

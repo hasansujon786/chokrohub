@@ -1,9 +1,28 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { type SubmitEvent, useRef, useState } from 'react'
-import { getApiErrorMessage, useLogin } from '#/api'
+import { getApiErrorMessage, sessionQueryOptions, useLogin } from '#/api'
 import { APP_NAME } from '#/constnats'
 
+function sanitizeRedirect(url: unknown): string {
+	if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) {
+		return '/dashboard'
+	}
+	return url
+}
+
 export const Route = createFileRoute('/login')({
+	validateSearch: (search: Record<string, unknown>) => ({
+		redirect: sanitizeRedirect(search.redirect),
+	}),
+	beforeLoad: async ({ context, search }) => {
+		const session = await context.queryClient.query({
+			...sessionQueryOptions,
+			staleTime: 'static',
+		})
+		if (session) {
+			throw redirect({ to: search.redirect })
+		}
+	},
 	component: Login,
 })
 
@@ -17,20 +36,18 @@ function Login() {
 
 function CentredSignInCard() {
 	const navigate = useNavigate()
+	const search = Route.useSearch()
 	const loginMutation = useLogin()
 
-	const [email, setEmail] = useState('')
-	const [password, setPassword] = useState('')
+	const [email, setEmail] = useState('test@example.com')
+	const [password, setPassword] = useState('password')
 	const [shown, setShown] = useState(false)
 	const passwordRef = useRef<HTMLInputElement | null>(null)
 
 	const busy = loginMutation.isPending
 	const failed = loginMutation.isError
 	const errorMessage = failed
-		? getApiErrorMessage(
-				loginMutation.error,
-				"That email and password don't match. Try again or reset your password.",
-			)
+		? getApiErrorMessage(loginMutation.error, "That email and password don't match. Try again or reset your password.")
 		: ''
 
 	const signIn = (event: SubmitEvent<HTMLFormElement>) => {
@@ -39,8 +56,8 @@ function CentredSignInCard() {
 		loginMutation.mutate(
 			{ email: email.trim(), password },
 			{
-				onSuccess: async () => {
-					await navigate({ to: '/' })
+				onSuccess: () => {
+					void navigate({ to: search.redirect })
 				},
 				onError: () => {
 					passwordRef.current?.focus()
@@ -50,10 +67,7 @@ function CentredSignInCard() {
 	}
 
 	return (
-		<section
-			aria-labelledby="login-card-title"
-			className="flex flex-col items-center justify-center "
-		>
+		<section aria-labelledby="login-card-title" className="flex flex-col items-center justify-center ">
 			<div className="w-full max-w-sm">
 				<div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-neutral-950/10 sm:p-8">
 					<span className="flex size-10 items-center justify-center rounded-xl bg-neutral-950 text-white">
@@ -72,16 +86,10 @@ function CentredSignInCard() {
 							<path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
 						</svg>
 					</span>
-					<h1
-						id="login-card-title"
-						className="mt-6 text-2xl font-semibold tracking-tight text-neutral-950"
-					>
+					<h1 id="login-card-title" className="mt-6 text-2xl font-semibold tracking-tight text-neutral-950">
 						Sign in to {APP_NAME}
 					</h1>
-					<p className="mt-2 text-sm text-neutral-600">
-						Welcome back. Enter your details to continue.
-					</p>
-
+					<p className="mt-2 text-sm text-neutral-600">Welcome back. Enter your details to continue.</p>
 					{/* <button */}
 					{/* 	type="button" */}
 					{/* 	className="mt-8 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-950 shadow-xs transition-colors duration-150 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 active:translate-y-px" */}
@@ -137,10 +145,7 @@ function CentredSignInCard() {
 							<p>{errorMessage}</p>
 						</div>
 						<div>
-							<label
-								htmlFor="login-card-email"
-								className="mb-1.5 block text-sm font-medium text-neutral-950"
-							>
+							<label htmlFor="login-card-email" className="mb-1.5 block text-sm font-medium text-neutral-950">
 								Email
 							</label>
 							<input
@@ -157,18 +162,15 @@ function CentredSignInCard() {
 						</div>
 						<div>
 							<div className="mb-1.5 flex items-center justify-between gap-4">
-								<label
-									htmlFor="login-card-password"
-									className="text-sm font-medium text-neutral-950"
-								>
+								<label htmlFor="login-card-password" className="text-sm font-medium text-neutral-950">
 									Password
 								</label>
-								<a
-									href="#"
-									className="rounded-sm text-sm text-neutral-600 transition-colors duration-150 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
+								<button
+									type="button"
+									className="cursor-pointer rounded-sm text-sm text-neutral-600 transition-colors duration-150 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
 								>
 									Forgot password?
-								</a>
+								</button>
 							</div>
 							<div className="relative">
 								<input
@@ -243,20 +245,18 @@ function CentredSignInCard() {
 							>
 								<path d="M21 12a9 9 0 1 1-6.219-8.56" />
 							</svg>
-							<span id="login-card-submit-label">
-								{busy ? 'Signing in…' : 'Sign in'}
-							</span>
+							<span id="login-card-submit-label">{busy ? 'Signing in…' : 'Sign in'}</span>
 						</button>
 					</form>
 				</div>
 				<p className="mt-6 text-center text-sm text-neutral-600">
 					New to {APP_NAME}?{' '}
-					<a
-						href="#"
-						className="rounded-sm font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors duration-150 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
+					<button
+						type="button"
+						className="cursor-pointer rounded-sm font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors duration-150 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
 					>
 						Create an account
-					</a>
+					</button>
 				</p>
 			</div>
 		</section>

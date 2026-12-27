@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\UserController;
@@ -32,6 +33,14 @@ Route::prefix('password')
 
 Route::middleware('auth:sanctum')
     ->group(function () {
+        Route::prefix('/me')
+            ->controller(MeController::class)
+            ->group(function () {
+                Route::get('/', 'show')->name('me.show');
+                Route::patch('/', 'update')->name('me.update');
+                Route::patch('/password', 'updatePassword')->name('me.update-password');
+            });
+
         Route::prefix('/profile')
             ->controller(ProfileController::class)
             ->group(function () {

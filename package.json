@@ -3,8 +3,8 @@
   "private": true,
   "packageManager": "pnpm@12.30.1",
   "scripts": {
-    "dev": "pnpm -r --parallel dev",
-    "build": "pnpm -r build",
+    "dev": "node init && pnpm -r --parallel dev",
+    "build": "node init && pnpm -r build",
     "lint": "pnpm -r lint",
     "check": "pnpm -r check",
     "format": "pnpm -r format",

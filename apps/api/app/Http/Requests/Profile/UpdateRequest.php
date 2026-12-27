@@ -20,7 +20,10 @@ class UpdateRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return (int) $this->user('sanctum')?->id === (int) $this->route('user')?->id;
+        $authenticatedUserId = $this->user('sanctum')?->id;
+        $targetUserId = $this->route('user')?->id ?? $authenticatedUserId;
+
+        return $authenticatedUserId !== null && (int) $authenticatedUserId === (int) $targetUserId;
     }
 
     /**
@@ -28,9 +31,11 @@ class UpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $userId = $this->route('user')?->id ?? $this->user('sanctum')?->id;
+
         return [
             'name' => ['sometimes', 'max:255'],
-            'email' => ['sometimes', 'email', 'max:255', 'unique:users,email,'.$this->route('user')?->id],
+            'email' => ['sometimes', 'email', 'max:255', 'unique:users,email,'.$userId],
         ];
     }
 

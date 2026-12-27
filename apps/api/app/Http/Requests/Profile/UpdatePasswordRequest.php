@@ -22,7 +22,10 @@ class UpdatePasswordRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return (int) $this->user('sanctum')?->id === (int) $this->route('user')?->id;
+        $authenticatedUserId = $this->user('sanctum')?->id;
+        $targetUserId = $this->route('user')?->id ?? $authenticatedUserId;
+
+        return $authenticatedUserId !== null && (int) $authenticatedUserId === (int) $targetUserId;
     }
 
     /**

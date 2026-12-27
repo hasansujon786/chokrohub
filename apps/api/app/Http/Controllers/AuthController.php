@@ -11,6 +11,7 @@ use App\UseCases\Auth\LoginUseCase;
 use App\UseCases\Auth\RegisterUseCase;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Knuckles\Scribe\Attributes\Group;
 
 #[Group('Authentication')]
@@ -18,16 +19,17 @@ class AuthController extends Controller
 {
     public function login(LoginRequest $request, LoginUseCase $useCase): JsonResponse
     {
-        $data = $useCase->handle($request->validated());
+        $user = $useCase->handle($request->validated());
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
 
         return $this->successJsonResponse([
             'message' => 'Logged in successfully',
             'data' => [
-                'user' => new UserResource($data['user']),
-                'access_token' => $data['access_token'],
+                'user' => new UserResource($user),
             ],
         ]);
-
     }
 
     public function register(RegisterRequest $request, RegisterUseCase $useCase): JsonResponse
@@ -43,6 +45,10 @@ class AuthController extends Controller
     public function logout(Request $request): JsonResponse
     {
         $request->user('sanctum')?->tokens()->delete();
+
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return $this->successJsonResponse('Logged out successfully');
     }

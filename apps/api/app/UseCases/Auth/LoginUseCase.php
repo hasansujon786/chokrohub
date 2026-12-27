@@ -10,7 +10,12 @@ use Illuminate\Support\Facades\Hash;
 
 final class LoginUseCase
 {
-    public function handle(array $data): array
+    /**
+     * Verify credentials and return the authenticated user.
+     *
+     * @param  array{email: string, password: string}  $data
+     */
+    public function handle(array $data): User
     {
         $user = User::query()
             ->where('email', $data['email'])
@@ -20,9 +25,6 @@ final class LoginUseCase
             throw new InvalidCredentialsException;
         }
 
-        return [
-            'user' => $user,
-            'access_token' => $user->createToken('laravel-sanctum-api')->plainTextToken,
-        ];
+        return $user;
     }
 }

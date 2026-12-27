@@ -1,6 +1,6 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.4.5/schema.json",
-	
+
 	"vcs": {
 		"enabled": false,
 		"clientKind": "git",
@@ -35,9 +35,9 @@
 	},
 	"javascript": {
 		"formatter": {
+			"lineWidth": 120,
 			"quoteStyle": "single",
 			"semicolons": "asNeeded"
 		}
 	}
 }
-

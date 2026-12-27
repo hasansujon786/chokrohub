@@ -15,10 +15,9 @@ public/fonts-manifest.dev.json
 .turbo/
 
 # Environment & local secrets
-.env
-.env.*
 !.env.example
 
 # OS / editor
 .DS_Store
 *.log
+config.bat

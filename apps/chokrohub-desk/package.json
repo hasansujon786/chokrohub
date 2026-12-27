@@ -6,9 +6,9 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "node init && vite dev --port 3000",
     "generate-routes": "vite build",
-    "build": "vite build",
+    "build": "node init && vite build",
     "preview": "vite preview",
     "format": "biome format",
     "lint": "biome lint",
